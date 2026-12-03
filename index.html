@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e9e3d5">
+  <title>Последний обход</title>
+
+  <style>
+    :root {
+      --paper: #eee9dc;
+      --paper-light: #f8f5ec;
+      --paper-dark: #e3dccb;
+      --ink: #263a32;
+      --muted: #7b8174;
+      --line: #c9c1af;
+      --green: #42634d;
+      --green-light: #dce7d6;
+      --rust: #c95f3c;
+      --rust-light: #f2dfd3;
+      --yellow: #e4c56e;
+      --white: #fffdf7;
+      --mono: "Courier New", monospace;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Arial, Helvetica, sans-serif;
+      --content: 1160px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(circle, rgba(47, 58, 46, 0.045) 0.7px, transparent 0.9px)
+        0 0 / 7px 7px,
+        var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #3d7a66;
+      outline-offset: 3px;
+    }
+
+    ::selection {
+      background: #d9c977;
+      color: var(--ink);
+    }
+
+    .container {
+      width: min(var(--content), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      min-height: 66px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(248, 245, 236, 0.75);
+    }
+
+    .topbar-inner {
+      display: flex;
+      min-height: 66px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid var(--ink);
+      background: var(--green);
+      color: #f8f3e5;
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .brand-copy {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .brand-copy span {
+      display: block;
+      margin-top: 3px;
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .topbar-note {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-left: auto;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .topbar-note::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rust);
+      content: "";
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr minmax(240px, 380px);
+      align-items: end;
+      gap: 32px;
+      padding: 36px 0 28px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 10px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(43px, 7vw, 76px);
+      font-weight: 700;
+      letter-spacing: -0.065em;
+      line-height: 0.9;
+    }
+
+    .hero h1 em {
+      color: var(--rust);
+      font-weight: 400;
+    }
+
+    .hero-note {
+      padding: 12px 0 3px 17px;
+      border-left: 2px solid var(--rust);
+      color: #586257;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .hero-note strong {
+      color: var(--ink);
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid #bdb5a3;
+      background: var(--paper-light);
+      box-shadow: 0 12px 30px rgba(48, 44, 31, 0.07);
+    }
+
+    .ledger {
+      padding: 23px 20px;
+      border-right: 1px solid var(--line);
+      background: #f0ebde;
+    }
+
+    .ledger-label,
+    .card-label {
+      margin: 0;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .ledger-title {
+      margin: 7px 0 19px;
+      font-family: var(--serif);
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .route-list {
+      display: grid;
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .route-row {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) 19px;
+      align-items: center;
+      gap: 9px;
+      min-height: 53px;
+      padding: 6px 8px;
+      border: 1px solid transparent;
+      color: #758076;
+    }
+
+    .route-row.is-active {
+      border-color: #c9bfa8;
+      background: rgba(255, 253, 247, 0.72);
+      color: var(--ink);
+    }
+
+    .route-row.is-done {
+      color: var(--green);
+    }
+
+    .route-number {
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      border: 1px solid #c6c0b2;
+      color: #777d70;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .is-active .route-number {
+      border-color: var(--rust);
+      color: var(--rust);
+    }
+
+    .is-done .route-number {
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 13px;
+    }
+
+    .route-name {
+      display: block;
+      overflow: hidden;
+      font-size: 11px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .route-state {
+      display: block;
+      margin-top: 4px;
+      color: #929386;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .route-mark {
+      color: #a29c8d;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .is-active .route-mark {
+      color: var(--rust);
+    }
+
+    .is-done .route-mark {
+      color: var(--green);
+    }
+
+    .meter-card {
+      margin-top: 23px;
+      padding: 15px 13px 13px;
+      border: 1px solid #c6bda9;
+      background: rgba(255, 253, 247, 0.72);
+    }
+
+    .meter-reading {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 8px;
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: -0.08em;
+      line-height: 1;
+    }
+
+    .meter-reading span {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+
+    .meter-caption {
+      margin: 6px 0 12px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .meter-track {
+      height: 7px;
+      overflow: hidden;
+      border: 1px solid #b9b09d;
+      background: #e3dccb;
+    }
+
+    .meter-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--rust);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .meter-fill.is-low {
+      background: var(--green);
+    }
+
+    .side-stats {
+      display: grid;
+      gap: 8px;
+      margin-top: 15px;
+      padding-top: 12px;
+      border-top: 1px dashed #c8c0af;
+    }
+
+    .side-stat {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .side-stat strong {
+      max-width: 105px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 9px;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .side-stat strong.is-ok {
+      color: var(--green);
+    }
+
+    .saved-block {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px dashed #c8c0af;
+    }
+
+    .saved-reading {
+      margin-top: 5px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.06em;
+    }
+
+    .saved-reading small {
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+
+    .best-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .best-line strong {
+      color: var(--ink);
+      font-family: var(--mono);
+    }
+
+    .ledger-note {
+      margin-top: 17px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: #797f73;
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .play-area {
+      min-width: 0;
+      padding: 21px;
+    }
+
+    .game-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid #d8d1c1;
+      color: #788073;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .game-meta strong {
+      color: var(--rust);
+      font-weight: 700;
+    }
+
+    .room-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0 15px;
+    }
+
+    .room-index {
+      margin: 0 0 5px;
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .room-heading h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(24px, 3.5vw, 34px);
+      letter-spacing: -0.055em;
+    }
+
+    .room-description {
+      max-width: 540px;
+      margin: 5px 0 0;
+      color: #767c70;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .room-progress {
+      flex: 0 0 auto;
+      padding: 7px 9px;
+      border: 1px solid #d0c8b7;
+      color: #687469;
+      font-family: var(--mono);
+      font-size: 9px;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .room-progress strong {
+      color: var(--rust);
+    }
+
+    .scene {
+      position: relative;
+      height: clamp(270px, 32vw, 350px);
+      overflow: hidden;
+      border: 1px solid #778374;
+      background: #e0dac9;
+      isolation: isolate;
+    }
+
+    .scene-art {
+      position: absolute;
+      inset: 0;
+    }
+
+    .scene-art svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .scene-stamp {
+      position: absolute;
+      z-index: 1;
+      top: 10px;
+      left: 10px;
+      max-width: calc(100% - 20px);
+      padding: 6px 8px;
+      border: 1px solid rgba(44, 59, 48, 0.23);
+      background: rgba(248, 245, 236, 0.88);
+      color: #4a5b4d;
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .hotspots {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+    }
+
+    .hotspot {
+      position: absolute;
+      display: block;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      touch-action: manipulation;
+    }
+
+    .hotspot-ring {
+      position: relative;
+      display: grid;
+      width: 37px;
+      height: 37px;
+      place-items: center;
+      border: 1px solid var(--rust);
+      border-radius: 50%;
+      background: rgba(250, 246, 232, 0.94);
+      box-shadow: 0 1px 4px rgba(31, 38, 30, 0.16);
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .hotspot:not(.is-good):not(.is-miss) .hotspot-ring::after {
+      position: absolute;
+      inset: -5px;
+      border: 1px solid rgba(201, 95, 60, 0.55);
+      border-radius: 50%;
+      animation: marker-pulse 2.2s ease-out infinite;
+      content: "";
+    }
+
+    @keyframes marker-pulse {
+      0% {
+        opacity: 0.8;
+        transform: scale(0.8);
+      }
+
+      100% {
+        opacity: 0;
+        transform: scale(1.45);
+      }
+    }
+
+    .hotspot:hover .hotspot-ring,
+    .hotspot.is-selected .hotspot-ring {
+      background: var(--rust);
+      color: var(--white);
+      transform: scale(1.08);
+    }
+
+    .hotspot.is-good .hotspot-ring {
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 16px;
+    }
+
+    .hotspot.is-miss .hotspot-ring {
+      border-color: #8b5b4b;
+      background: #8b5b4b;
+      color: var(--white);
+      font-family: var(--sans);
+      font-size: 16px;
+    }
+
+    .hotspot-label {
+      position: absolute;
+      top: 50%;
+      z-index: -1;
+      padding: 5px 7px;
+      border: 1px solid rgba(52, 67, 54, 0.18);
+      background: rgba(248, 245, 236, 0.94);
+      color: #53604f;
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      transform: translateY(-50%);
+    }
+
+    .hotspot.label-right .hotspot-label {
+      left: 22px;
+    }
+
+    .hotspot.label-left .hotspot-label {
+      right: 22px;
+    }
+
+    .scene-footer {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 39px;
+      padding: 6px 1px;
+      border-bottom: 1px solid #d8d1c1;
+    }
+
+    .scene-footer-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--rust);
+    }
+
+    .scene-footer-copy {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      color: #777e72;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .scene-footer-copy strong {
+      color: var(--rust);
+      font-size: 13px;
+      letter-spacing: 0;
+    }
+
+    .scene-footer-copy strong small {
+      font-size: 9px;
+    }
+
+    .scene-footer-note {
+      overflow: hidden;
+      margin-left: auto;
+      color: #8c8c7f;
+      font-size: 9px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .decision-panel {
+      min-height: 157px;
+      margin-top: 14px;
+      border: 1px solid #d0c8b7;
+      background: #f3efe4;
+    }
+
+    .empty-state {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 155px;
+      padding: 20px;
+    }
+
+    .empty-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid #c6bca7;
+      color: var(--rust);
+      font-family: var(--serif);
+      font-size: 21px;
+    }
+
+    .empty-state strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      margin: 5px 0 0;
+      color: #7a8074;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .empty-count {
+      color: #8b8b7e;
+      font-family: var(--mono);
+      font-size: 8px;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .decision-content {
+      padding: 17px 19px 16px;
+    }
+
+    .decision-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .decision-content h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 20px;
+      letter-spacing: -0.04em;
+    }
+
+    .decision-description {
+      max-width: 640px;
+      margin: 6px 0 13px;
+      color: #71796e;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .choice-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .choice-button {
+      display: grid;
+      grid-template-columns: 25px minmax(0, 1fr) 18px;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 42px;
+      padding: 7px 10px;
+      border: 1px solid #d3cbb9;
+      background: rgba(255, 253, 247, 0.72);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .choice-button:hover {
+      border-color: var(--rust);
+      background: #fffdf7;
+      transform: translateX(2px);
+    }
+
+    .choice-letter {
+      display: grid;
+      width: 23px;
+      height: 23px;
+      place-items: center;
+      border: 1px solid #c8bfad;
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .choice-text {
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .choice-arrow {
+      color: #9c9a8c;
+      font-size: 15px;
+      text-align: right;
+    }
+
+    .decision-hint {
+      margin: 10px 0 0;
+      color: #8c8b7e;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .feedback {
+      padding: 17px 19px 15px;
+    }
+
+    .feedback-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .feedback-tag {
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .feedback.is-miss .feedback-tag {
+      color: var(--rust);
+    }
+
+    .feedback-effect {
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .feedback.is-miss .feedback-effect {
+      color: #9a5140;
+    }
+
+    .feedback h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 18px;
+      letter-spacing: -0.035em;
+    }
+
+    .feedback p {
+      max-width: 650px;
+      margin: 6px 0 13px;
+      color: #6f786c;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    .continue-button {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: var(--white);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .continue-button:hover {
+      background: #314f3b;
+      transform: translateY(-1px);
+    }
+
+    .note-strip {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 20px 0 34px;
+      padding: 13px 0;
+      border-top: 1px solid var(--line);
+      color: #777d72;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .note-strip strong {
+      color: var(--ink);
+    }
+
+    .note-stamp {
+      flex: 0 0 auto;
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    footer {
+      padding: 0 0 26px;
+      color: #848778;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+    }
+
+    .overlay {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: none;
+      place-items: center;
+      overflow-y: auto;
+      padding: 20px;
+      background: rgba(28, 41, 34, 0.62);
+    }
+
+    .overlay.is-open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(100%, 510px);
+      padding: 30px;
+      border: 1px solid #b7ae9a;
+      background:
+        radial-gradient(circle, rgba(47, 58, 46, 0.04) 0.7px, transparent 0.9px)
+        0 0 / 7px 7px,
+        var(--paper-light);
+      box-shadow: 0 22px 80px rgba(0, 0, 0, 0.25);
+      animation: modal-in 0.22s ease both;
+    }
+
+    @keyframes modal-in {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-overline {
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .modal h2 {
+      margin: 13px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(32px, 7vw, 46px);
+      letter-spacing: -0.065em;
+      line-height: 0.98;
+    }
+
+    .modal-copy {
+      margin: 0 0 17px;
+      color: #6f776b;
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .modal-ledger {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .modal-ledger-cell {
+      padding: 12px;
+      border: 1px solid #d1c8b6;
+      background: rgba(255, 253, 247, 0.65);
+    }
+
+    .modal-ledger-cell strong {
+      display: block;
+      color: var(--rust);
+      font-family: var(--mono);
+      font-size: 20px;
+    }
+
+    .modal-ledger-cell span {
+      display: block;
+      margin-top: 3px;
+      color: #777d72;
+      font-size: 9px;
+      line-height: 1.4;
+    }
+
+    .modal-rule {
+      margin: 17px 0;
+      padding: 11px 13px;
+      border-left: 2px solid var(--green);
+      background: #e9ebdf;
+      color: #667263;
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .modal-rule strong {
+      color: var(--ink);
+    }
+
+    .primary-button {
+      display: flex;
+      width: 100%;
+      min-height: 47px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 0 15px;
+      border: 1px solid var(--ink);
+      background: var(--green);
+      color: var(--white);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.2s ease;
+    }
+
+    .primary-button:hover {
+      background: #304e3a;
+    }
+
+    .primary-button span {
+      font-size: 17px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 17px 0;
+    }
+
+    .result-cell {
+      min-height: 70px;
+      padding: 11px;
+      border: 1px solid #d1c8b6;
+      background: rgba(255, 253, 247, 0.7);
+    }
+
+    .result-cell span {
+      display: block;
+      color: #838476;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .result-cell strong {
+      display: block;
+      margin-top: 7px;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 17px;
+    }
+
+    .result-cell.is-warning strong {
+      color: var(--rust);
+    }
+
+    .result-note {
+      margin: 0 0 17px;
+      padding: 12px;
+      border: 1px dashed #c8bfad;
+      color: #73796e;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 850px) {
+      .game-layout {
+        grid-template-columns: 210px minmax(0, 1fr);
+      }
+
+      .ledger {
+        padding: 18px 14px;
+      }
+
+      .play-area {
+        padding: 16px;
+      }
+
+      .route-row {
+        grid-template-columns: 26px minmax(0, 1fr) 14px;
+        gap: 7px;
+      }
+
+      .route-number {
+        width: 25px;
+        height: 25px;
+      }
+
+      .scene-footer-note {
+        max-width: 140px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        width: calc(100% - 24px);
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 17px;
+        padding: 28px 0 20px;
+      }
+
+      .hero h1 {
+        font-size: clamp(43px, 12vw, 64px);
+      }
+
+      .hero-note {
+        max-width: 480px;
+      }
+
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .ledger {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 15px;
+      }
+
+      .ledger-title {
+        margin-bottom: 11px;
+      }
+
+      .route-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+      }
+
+      .route-row {
+        min-height: 48px;
+      }
+
+      .meter-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(110px, 0.8fr);
+        column-gap: 14px;
+        align-items: center;
+        margin-top: 13px;
+        padding: 11px;
+      }
+
+      .meter-card > .card-label {
+        grid-column: 1 / -1;
+      }
+
+      .meter-reading {
+        grid-column: 1;
+        grid-row: 2;
+        margin-top: 5px;
+        font-size: 26px;
+      }
+
+      .meter-caption {
+        grid-column: 1;
+        grid-row: 3;
+        margin: 4px 0 0;
+      }
+
+      .meter-track {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: center;
+      }
+
+      .side-stats {
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1fr;
+        margin-top: 10px;
+        padding-top: 9px;
+      }
+
+      .side-stat {
+        align-items: center;
+      }
+
+      .saved-block {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+        padding-top: 8px;
+      }
+
+      .saved-reading {
+        margin-top: 0;
+      }
+
+      .best-line {
+        margin-top: 0;
+      }
+
+      .ledger-note {
+        display: none;
+      }
+
+      .play-area {
+        padding: 13px;
+      }
+
+      .scene {
+        height: 285px;
+      }
+
+      .hotspot-ring {
+        width: 34px;
+        height: 34px;
+      }
+
+      .decision-panel {
+        min-height: 145px;
+      }
+
+      .empty-state {
+        min-height: 143px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .topbar-note {
+        font-size: 8px;
+      }
+
+      .brand-copy {
+        font-size: 9px;
+      }
+
+      .game-meta {
+        font-size: 8px;
+      }
+
+      .game-meta span:last-child {
+        text-align: right;
+      }
+
+      .room-heading {
+        align-items: start;
+      }
+
+      .room-progress {
+        max-width: 82px;
+        font-size: 8px;
+        line-height: 1.5;
+      }
+
+      .scene {
+        height: 255px;
+      }
+
+      .hotspot-ring {
+        width: 31px;
+        height: 31px;
+        font-size: 9px;
+      }
+
+      .hotspot-label {
+        padding: 4px 5px;
+        font-size: 7px;
+      }
+
+      .hotspot.label-right .hotspot-label {
+        left: 19px;
+      }
+
+      .hotspot.label-left .hotspot-label {
+        right: 19px;
+      }
+
+      .scene-footer-copy {
+        gap: 5px;
+        font-size: 7px;
+      }
+
+      .scene-footer-copy strong {
+        font-size: 12px;
+      }
+
+      .scene-footer-note {
+        max-width: 105px;
+        font-size: 8px;
+      }
+
+      .decision-content,
+      .feedback {
+        padding: 14px;
+      }
+
+      .empty-state {
+        grid-template-columns: 32px 1fr;
+        padding: 14px;
+      }
+
+      .empty-icon {
+        width: 31px;
+        height: 31px;
+      }
+
+      .empty-count {
+        display: none;
+      }
+
+      .note-strip {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+      }
+
+      .modal {
+        padding: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#" aria-label="Энергомарафон 2026">
+        <span class="brand-mark" aria-hidden="true">↯</span>
+        <span class="brand-copy">
+          <span>полевой журнал</span>
+        </span>
+      </a>
+
+      <div class="topbar-note">Учебный корпус · вечерняя смена</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Интерактивный энергоквест</p>
+        <h1>Последний<br><em>обход.</em></h1>
+      </div>
+
+      <div class="hero-note">
+        <strong>18:42. Колледж опустел.</strong><br>
+        Но ночной счётчик всё ещё показывает нагрузку.
+        Проверь комнаты — и не отключи то, что нужно для безопасности.
+      </div>
+    </section>
+
+    <div class="game-layout">
+      <aside class="ledger" aria-label="Маршрут и показания">
+        <p class="ledger-label">Журнал дежурного / 01</p>
+        <h2 class="ledger-title">Маршрут смены</h2>
+
+        <ol class="route-list" id="routeList"></ol>
+
+        <section class="meter-card" aria-label="Показания ночного счётчика">
+          <p class="card-label">Ночная нагрузка</p>
+
+          <div class="meter-reading">
+            <span id="meterReading">804</span>
+            <span>Вт</span>
+          </div>
+
+          <p class="meter-caption">лишняя мощность в пустых помещениях</p>
+
+          <div
+            class="meter-track"
+            role="progressbar"
+            aria-label="Оставшаяся лишняя нагрузка"
+            aria-valuemin="0"
+            aria-valuemax="804"
+            aria-valuenow="804"
+          >
+            <div class="meter-fill" id="meterFill"></div>
+          </div>
+
+          <div class="side-stats">
+            <div class="side-stat">
+              <span>Тепло</span>
+              <strong id="heatStatus">не проверено</strong>
+            </div>
+            <div class="side-stat">
+              <span>Аварийный знак</span>
+              <strong id="safetyStatus">не проверен</strong>
+            </div>
+          </div>
+
+          <div class="saved-block">
+            <div>
+              <p class="card-label">Сэкономлено за ночь</p>
+              <div class="saved-reading">
+                <span id="savedEnergy">0,00</span>
+                <small>кВт·ч</small>
+              </div>
+            </div>
+
+            <div class="best-line">
+              <span>Рекорд</span>
+              <strong id="bestRun">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <p class="ledger-note">
+          Не всё включённое — лишнее. Обычные приборы можно выключить,
+          но аварийное освещение должно работать.
+        </p>
+      </aside>
+
+      <section class="play-area" aria-label="Игровая сцена">
+        <div class="game-meta">
+          <span><strong>Смена 18:42</strong> · после звонка</span>
+          <span id="globalProgress">0 / 6 отметок</span>
+        </div>
+
+        <div class="room-heading" id="roomHeading">
+          <div>
+            <p class="room-index" id="roomIndex">КОМНАТА 01 / 04</p>
+            <h2 id="roomTitle">Аудитория</h2>
+            <p class="room-description" id="roomDescription"></p>
+          </div>
+
+          <div class="room-progress" id="roomProgress">
+            <strong>0 / 2</strong><br>осмотрено
+          </div>
+        </div>
+
+        <div class="scene" id="scene">
+          <div class="scene-art" id="sceneArt"></div>
+          <div class="hotspots" id="hotspots" aria-label="Точки для осмотра"></div>
+          <div class="scene-stamp" id="sceneStamp"></div>
+        </div>
+
+        <div class="scene-footer">
+          <span class="scene-footer-dot" aria-hidden="true"></span>
+          <div class="scene-footer-copy">
+            <span>Счётчик</span>
+            <strong><span id="sceneReading">804</span> <small>Вт</small></strong>
+          </div>
+          <span class="scene-footer-note" id="sceneLoadNote">
+            Найди, что можно отключить
+          </span>
+        </div>
+
+        <div
+          class="decision-panel"
+          id="decisionPanel"
+          aria-live="polite"
+          aria-atomic="true"
+        ></div>
+      </section>
+    </div>
+
+    <section class="note-strip">
+      <span>
+        <strong>Важно:</strong>
+        расход электричества показан примерно; реальные значения зависят от моделей приборов.
+        Теплопотери через окно — отдельная история, их не считаем как электричество.
+      </span>
+      <span class="note-stamp">Запись № 18:42</span>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div class="footer-inner">
+      <span>Бережное отношение к энергии начинается с простых решений.</span>
+    </div>
+  </footer>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div
+      class="modal"
+      id="modalContent"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    ></div>
+  </div>
+
+  <script>
+    (() => {
+      const BEST_KEY = "posledniy-obhod-record-2026";
+
+      function formatEnergy(value) {
+        return new Intl.NumberFormat("ru-RU", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(value);
+      }
+
+      function issue(id, short, x, y, side, title, description, kind, watts, kwh, options) {
+        return {
+          id,
+          short,
+          x,
+          y,
+          side,
+          title,
+          description,
+          kind,
+          watts,
+          kwh,
+          options,
+          result: null,
+          selected: null
+        };
+      }
+
+      const rooms = [
+        {
+          code: "214",
+          type: "АУДИТОРИЯ",
+          title: "Аудитория 214",
+          description: "Последняя пара закончилась. На доске остались заметки, а в классе — несколько работающих приборов.",
+          stamp: "Кадр 01 · аудитория 214",
+
+          issues: [
+            issue(
+              "lights",
+              "Верхний свет",
+              445,
+              72,
+              "right",
+              "Свет в пустом кабинете",
+              "Последняя группа ушла. Восемь потолочных LED-светильников остались включены; помещение будет пустым около шести часов.",
+              "electric",
+              144,
+              0.864,
+              [
+                {
+                  text: "Погасить обычный свет в пустом кабинете",
+                  correct: true,
+                  feedback: "Восемь светильников по 18 Вт за шесть часов — около 0,86 кВт·ч. Светодиоды экономнее старых ламп, но пустую комнату всё равно незачем освещать."
+                },
+                {
+                  text: "Оставить: светодиоды почти не расходуют энергию",
+                  correct: false,
+                  feedback: "Светодиоды действительно экономнее ламп накаливания. Но восемь светильников по 18 Вт за шесть часов всё равно потратят около 0,86 кВт·ч."
+                }
+              ]
+            ),
+
+            issue(
+              "projector",
+              "Проектор",
+              735,
+              258,
+              "left",
+              "Проектор не дождался выключения",
+              "Проектор работает и шумит, хотя до утра он никому не нужен. После выключения ему может понадобиться время, чтобы остыть.",
+              "electric",
+              200,
+              1.2,
+              [
+                {
+                  text: "Выключить штатной кнопкой и дождаться окончания охлаждения",
+                  correct: true,
+                  feedback: "Это и экономно, и правильно для техники. При мощности около 200 Вт за шесть часов прибор потратил бы примерно 1,2 кВт·ч. Не выдёргивай кабель, пока проектор охлаждается."
+                },
+                {
+                  text: "Оставить включённым до завтра",
+                  correct: false,
+                  feedback: "Работающий проектор продолжит потреблять энергию всю ночь. Его можно выключить штатной кнопкой — просто дождись, пока закончится охлаждение."
+                },
+                {
+                  text: "Сразу выдернуть вилку из розетки",
+                  correct: false,
+                  feedback: "Проектору может понадобиться вентилятор для охлаждения. Сначала выключи прибор штатно и дождись окончания цикла — затем он не будет работать ночью."
+                }
+              ]
+            )
+          ],
+
+          draw: state => {
+            const lightsOn = state.lights !== "good";
+            const projectorOn = state.projector !== "good";
+
+            return `
+              <svg viewBox="0 0 900 470" preserveAspectRatio="none"
+                   role="img" aria-label="Рисунок пустой учебной аудитории">
+                <rect width="900" height="470" fill="#ddd5c2"/>
+                <path d="M55 38H845V355H55Z" fill="#eee8d8" stroke="#364b3d" stroke-width="3"/>
+                <path d="M55 355H845L900 470H0Z" fill="#c9bda3" stroke="#364b3d" stroke-width="3"/>
+
+                <path d="M0 405L900 405M30 438L870 438M150 355L95 470M360 355L330 470M575 355L600 470M770 355L820 470"
+                      stroke="#b3a78e" stroke-width="2" opacity=".8"/>
+
+                <path d="M55 38H845V78H55Z" fill="#e4dccb"/>
+                <path d="M55 78H845" stroke="#c8beaa" stroke-width="2"/>
+
+                <rect x="86" y="96" width="184" height="143" fill="#a8beb3" stroke="#34493d" stroke-width="4"/>
+                <path d="M177 97V238M88 167H268" stroke="#f0ead9" stroke-width="7"/>
+                <path d="M100 108H165V157H100ZM188 108H257V157H188ZM100 177H165V225H100ZM188 177H257V225H188Z"
+                      fill="#bfd0c5" opacity=".55"/>
+                <path d="M76 91L89 91V244L76 234ZM271 91L284 91V234L271 244Z"
+                      fill="#b87956" stroke="#34493d" stroke-width="2"/>
+
+                <rect x="325" y="88" width="374" height="127" rx="2" fill="#355548" stroke="#34493d" stroke-width="5"/>
+                <path d="M350 125C384 116 410 136 447 124M367 160C398 151 429 163 460 153M500 131L544 122M529 171L575 160"
+                      fill="none" stroke="#e2dfc8" stroke-width="3" stroke-linecap="round" opacity=".82"/>
+                <text x="526" y="194" fill="#d7d8bd" font-size="12" font-family="Courier New" letter-spacing="2">УРОК ОКОНЧЕН</text>
+                <rect x="311" y="215" width="403" height="9" fill="#967a54" stroke="#34493d" stroke-width="2"/>
+
+                ${lightsOn ? `
+                  <path d="M355 83L272 245H477L466 83Z" fill="#e7ce85" opacity=".13"/>
+                  <path d="M480 83L425 231H627L587 83Z" fill="#e7ce85" opacity=".12"/>
+                ` : ""}
+
+                <g stroke="#34493d" stroke-width="3">
+                  <rect x="374" y="62" width="156" height="14" rx="6"
+                        fill="${lightsOn ? "#f0d783" : "#97a08d"}"/>
+                  <path d="M398 62V49M505 62V49" stroke-width="2"/>
+                  <rect x="555" y="62" width="130" height="14" rx="6"
+                        fill="${lightsOn ? "#f0d783" : "#97a08d"}"/>
+                  <path d="M577 62V49M661 62V49" stroke-width="2"/>
+                </g>
+
+                ${projectorOn ? `
+                  <path d="M726 247L658 162L526 215L680 230Z" fill="#f3d889" opacity=".2"/>
+                  <path d="M699 242L603 215" stroke="#ecd88e" stroke-width="4" opacity=".52"/>
+                ` : ""}
+
+                <path d="M696 239V222H775V238" fill="none" stroke="#34493d" stroke-width="4"/>
+                <rect x="704" y="238" width="65" height="28" rx="4"
+                      fill="${projectorOn ? "#63756a" : "#53665d"}" stroke="#34493d" stroke-width="3"/>
+                <rect x="719" y="244" width="24" height="5" rx="2"
+                      fill="${projectorOn ? "#f2cf6a" : "#98a08b"}"/>
+                <circle cx="757" cy="252" r="3" fill="${projectorOn ? "#d96d45" : "#82917d"}"/>
+                <path d="M747 266V273" stroke="#34493d" stroke-width="3"/>
+
+                <g stroke="#384a3d" stroke-width="3" stroke-linejoin="round">
+                  <path d="M161 305L277 287L317 307L199 328Z" fill="#b87d57"/>
+                  <path d="M180 324V365M291 308V351M205 329V371M310 311V348" fill="none"/>
+                  <path d="M370 305L480 291L519 309L409 329Z" fill="#bd865c"/>
+                  <path d="M386 326V366M491 311V352M414 330V371M512 312V350" fill="none"/>
+                  <path d="M581 303L683 292L722 307L618 329Z" fill="#b87d57"/>
+                  <path d="M597 327V365M698 312V351M624 331V371M716 310V349" fill="none"/>
+                </g>
+
+                <g fill="#d7c6a4" stroke="#384a3d" stroke-width="2">
+                  <path d="M128 333H166V369H128ZM341 335H379V371H341ZM553 336H591V372H553Z"/>
+                </g>
+
+                <path d="M46 38V355M854 38V355" stroke="#4e5c4a" stroke-width="3"/>
+                <circle cx="820" cy="293" r="4" fill="#c95f3c"/>
+              </svg>
+            `;
+          }
+        },
+
+        {
+          code: "307",
+          type: "КОМПЬЮТЕРНЫЙ КЛАСС",
+          title: "Компьютерный класс",
+          description: "На экранах темно, но это ещё не значит, что компьютеры выключены.",
+          stamp: "Кадр 02 · компьютерный класс",
+
+          issues: [
+            issue(
+              "pcs",
+              "Рабочие станции",
+              375,
+              287,
+              "right",
+              "Тёмный монитор — не выключенный компьютер",
+              "У восьми компьютеров погасли экраны, но системные блоки всё ещё шумят. Следующая пара будет только утром.",
+              "electric",
+              400,
+              4,
+              [
+                {
+                  text: "Проверить файлы и завершить работу на всех компьютерах",
+                  correct: true,
+                  feedback: "Хороший обход начинается с сохранённых файлов. Если восемь простаивающих ПК потребляют примерно по 50 Вт, за десять часов они используют около 4 кВт·ч."
+                },
+                {
+                  text: "Ничего не делать: экран уже тёмный",
+                  correct: false,
+                  feedback: "Тёмный монитор не означает, что выключен системный блок. Если слышно вентиляторы, компьютер продолжает потреблять энергию."
+                },
+                {
+                  text: "Отключить только мониторы",
+                  correct: false,
+                  feedback: "Это уменьшит расход мониторов, но работающие системные блоки останутся включёнными. Сначала проверь файлы, затем заверши работу компьютеров."
+                }
+              ]
+            ),
+
+            issue(
+              "window",
+              "Фрамуга и батарея",
+              720,
+              131,
+              "left",
+              "Батарея греет улицу",
+              "Фрамуга открыта, а батарея под ней горячая. До следующего занятия класс простоит пустым всю ночь.",
+              "heat",
+              0,
+              0,
+              [
+                {
+                  text: "Проветрить недолго и закрыть окно",
+                  correct: true,
+                  feedback: "Короткое проветривание помогает обновить воздух. После него окно лучше закрыть: иначе тепло уходит наружу. Тепло здесь считаем отдельно — это не электричество."
+                },
+                {
+                  text: "Оставить окно приоткрытым до утра",
+                  correct: false,
+                  feedback: "Если окно оставить открытым, тепло будет уходить часами. Коротко проветрить и затем закрыть окно — разумнее. Термостат не всегда компенсирует постоянный поток холодного воздуха."
+                }
+              ]
+            )
+          ],
+
+          draw: state => {
+            const pcsOn = state.pcs !== "good";
+            const windowOpen = state.window !== "good";
+            const screenColor = pcsOn ? "#9eb9ad" : "#43594e";
+            const screenGlow = pcsOn ? "#d9ead7" : "#526258";
+
+            return `
+              <svg viewBox="0 0 900 470" preserveAspectRatio="none"
+                   role="img" aria-label="Рисунок компьютерного класса">
+                <rect width="900" height="470" fill="#ded8c8"/>
+                <path d="M48 40H852V350H48Z" fill="#eae5d7" stroke="#394d40" stroke-width="3"/>
+                <path d="M48 350H852L900 470H0Z" fill="#bdb296" stroke="#394d40" stroke-width="3"/>
+
+                <path d="M0 412L900 412M55 449L840 449M200 350L154 470M470 350L468 470M713 350L754 470"
+                      fill="none" stroke="#aaa188" stroke-width="2"/>
+
+                <path d="M50 78H850" stroke="#c6bdab" stroke-width="2"/>
+                <rect x="90" y="91" width="175" height="130" fill="#a6bdb1" stroke="#394d40" stroke-width="4"/>
+                <path d="M177 93V219M92 156H263" stroke="#f1ead9" stroke-width="7"/>
+                <path d="M79 86L91 86V226L79 219ZM265 86L278 86V219L265 226Z"
+                      fill="#b87956" stroke="#394d40" stroke-width="2"/>
+
+                <rect x="638" y="76" width="192" height="152" fill="#b4aa91" stroke="#394d40" stroke-width="4"/>
+                ${windowOpen ? `
+                  <path d="M650 88H735V205L650 190Z" fill="#99b5b2" stroke="#394d40" stroke-width="3"/>
+                  <path d="M744 91L814 102V212L744 202Z" fill="#87a8a6" stroke="#394d40" stroke-width="3"/>
+                  <path d="M651 151L734 158M744 155L814 162" stroke="#e9e4d6" stroke-width="5"/>
+                  <path d="M654 92L735 103M744 96L814 107" stroke="#e9e4d6" stroke-width="4"/>
+                  <path d="M738 87L746 86V216L738 216" fill="#c1b79e" stroke="#394d40" stroke-width="2"/>
+                ` : `
+                  <rect x="650" y="88" width="168" height="128" fill="#9eb7af" stroke="#394d40" stroke-width="2"/>
+                  <path d="M734 89V215M652 153H817" stroke="#eee9da" stroke-width="6"/>
+                `}
+
+                <g fill="#b7a88d" stroke="#394d40" stroke-width="3">
+                  <rect x="673" y="236" width="134" height="35" rx="2"/>
+                  <path d="M687 242V265M704 242V265M721 242V265M738 242V265M755 242V265M772 242V265M789 242V265"/>
+                </g>
+
+                <path d="M90 277L793 265" stroke="#394d40" stroke-width="5"/>
+                <path d="M109 277V355M781 265V345" stroke="#394d40" stroke-width="4"/>
+
+                <g stroke="#394d40" stroke-width="3" stroke-linejoin="round">
+                  <rect x="150" y="218" width="102" height="66" rx="3" fill="#58685c"/>
+                  <rect x="160" y="226" width="82" height="47" fill="${screenColor}"/>
+                  <path d="M199 284V298M178 298H223" fill="none"/>
+                  <rect x="176" y="299" width="42" height="32" rx="3" fill="#7d806d"/>
+
+                  <rect x="376" y="214" width="105" height="67" rx="3" fill="#58685c"/>
+                  <rect x="386" y="222" width="85" height="48" fill="${screenColor}"/>
+                  <path d="M428 281V296M407 296H450" fill="none"/>
+                  <rect x="407" y="297" width="42" height="34" rx="3" fill="#7d806d"/>
+
+                  <rect x="594" y="207" width="103" height="65" rx="3" fill="#58685c"/>
+                  <rect x="604" y="215" width="83" height="46" fill="${screenColor}"/>
+                  <path d="M645 272V289M625 289H666" fill="none"/>
+                  <rect x="624" y="290" width="42" height="33" rx="3" fill="#7d806d"/>
+                </g>
+
+                <g fill="${screenGlow}" opacity="${pcsOn ? ".7" : ".18"}">
+                  <path d="M171 233H193V237H171ZM394 229H415V233H394ZM610 222H632V226H610Z"/>
+                </g>
+
+                <g fill="#d3c8ab" stroke="#394d40" stroke-width="2">
+                  <path d="M271 280H329V291H271ZM499 275H555V286H499ZM711 269H751V280H711Z"/>
+                </g>
+
+                <path d="M68 42V350M835 42V350" stroke="#4b5948" stroke-width="3"/>
+                <text x="104" y="69" fill="#697667" font-size="10" font-family="Courier New" letter-spacing="2">КАБИНЕТ ИНФОРМАТИКИ</text>
+              </svg>
+            `;
+          }
+        },
+
+        {
+          code: "110",
+          type: "МАСТЕРСКАЯ",
+          title: "Мастерская 110",
+          description: "Инструменты уже убраны. На рабочем столе осталась включённая паяльная станция.",
+          stamp: "Кадр 03 · мастерская",
+
+          issues: [
+            issue(
+              "solder",
+              "Паяльная станция",
+              618,
+              278,
+              "left",
+              "Горячий инструмент на ночной смене",
+              "Паяльная станция подключена, жало горячее. Работы до утра не будет — но горячий инструмент нельзя просто убирать в ящик.",
+              "electric",
+              60,
+              0.48,
+              [
+                {
+                  text: "Выключить станцию штатной кнопкой и оставить остывать на подставке",
+                  correct: true,
+                  feedback: "Так экономится энергия, а инструмент остывает безопасно. Приблизительная оценка для станции 60 Вт за восемь часов — 0,48 кВт·ч. Горячее жало не трогай."
+                },
+                {
+                  text: "Убрать инструмент в ящик, пока он ещё горячий",
+                  correct: false,
+                  feedback: "Горячее жало может повредить вещи или стать причиной ожога. Выключи станцию штатной кнопкой и оставь инструмент остывать на подставке."
+                },
+                {
+                  text: "Оставить включённой: утром продолжат работу",
+                  correct: false,
+                  feedback: "До утра станция будет зря расходовать энергию. Её можно выключить штатной кнопкой, оставив горячий инструмент остывать на подставке."
+                }
+              ]
+            )
+          ],
+
+          draw: state => {
+            const solderOn = state.solder !== "good";
+
+            return `
+              <svg viewBox="0 0 900 470" preserveAspectRatio="none"
+                   role="img" aria-label="Рисунок учебной мастерской">
+                <rect width="900" height="470" fill="#dcd5c3"/>
+                <path d="M54 39H846V351H54Z" fill="#e9e3d3" stroke="#3d4d40" stroke-width="3"/>
+                <path d="M54 351H846L900 470H0Z" fill="#c1b398" stroke="#3d4d40" stroke-width="3"/>
+                <path d="M0 414L900 414M70 451L840 451M215 351L180 470M500 351L503 470M740 351L778 470"
+                      stroke="#aa9e84" stroke-width="2"/>
+
+                <rect x="92" y="73" width="244" height="154" fill="#bcae8f" stroke="#3d4d40" stroke-width="4"/>
+                <path d="M104 86H324V217H104Z" fill="#9f9275"/>
+                <g stroke="#3d4d40" stroke-width="2" fill="none">
+                  <path d="M119 110H306M119 151H306M119 192H306"/>
+                  <path d="M139 91V107M177 91V107M215 91V107M253 91V107M291 91V107"/>
+                  <path d="M152 152V188M224 152V188M281 152V188"/>
+                </g>
+
+                <g stroke="#3d4d40" stroke-width="3" stroke-linejoin="round">
+                  <path d="M130 120L156 97L165 103L142 129ZM194 135L207 111L215 115L204 139ZM258 119L282 100L289 107L265 128Z"
+                        fill="#d6c9aa"/>
+                  <path d="M142 162L162 167L158 184L138 179ZM233 160L253 156L259 175L238 181Z"
+                        fill="#849080"/>
+                  <path d="M275 153L294 158L289 178L270 173Z" fill="#b87956"/>
+                </g>
+
+                <rect x="386" y="94" width="353" height="103" fill="#ded6c4" stroke="#3d4d40" stroke-width="3"/>
+                <path d="M386 144H739M503 94V197M620 94V197" stroke="#a59a83" stroke-width="2"/>
+                <text x="408" y="124" fill="#737768" font-family="Courier New" font-size="11" letter-spacing="1">ПРАВИЛА РАБОТЫ</text>
+                <path d="M410 159H482M526 160H591M642 160H708" stroke="#b57957" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="472" cy="174" r="8" fill="#d4bf82"/>
+                <circle cx="584" cy="174" r="8" fill="#d4bf82"/>
+                <circle cx="696" cy="174" r="8" fill="#d4bf82"/>
+
+                <path d="M96 269L798 252L823 291L117 313Z" fill="#9a704e" stroke="#3d4d40" stroke-width="4"/>
+                <path d="M126 311V401M785 292V389" stroke="#3d4d40" stroke-width="7"/>
+                <path d="M143 328L784 310" stroke="#c49269" stroke-width="2"/>
+
+                <rect x="170" y="228" width="128" height="54" rx="4" fill="#53675a" stroke="#3d4d40" stroke-width="4"/>
+                <rect x="184" y="238" width="99" height="29" fill="#bac6a9" stroke="#3d4d40" stroke-width="2"/>
+                <text x="200" y="257" fill="#394b3d" font-family="Courier New" font-size="10">ГОТОВО</text>
+                <circle cx="279" cy="275" r="4" fill="#d6c77b"/>
+
+                ${solderOn ? `
+                  <path d="M560 273L673 219L686 226L581 286Z" fill="#efaa62" opacity=".28"/>
+                  <circle cx="681" cy="222" r="13" fill="#df7448" opacity=".26"/>
+                ` : ""}
+
+                <rect x="567" y="237" width="117" height="69" rx="5"
+                      fill="${solderOn ? "#b97550" : "#827c65"}"
+                      stroke="#3d4d40" stroke-width="4"/>
+                <rect x="578" y="248" width="72" height="33" fill="#ddd1b6" stroke="#3d4d40" stroke-width="2"/>
+                <circle cx="666" cy="255" r="6" fill="${solderOn ? "#d96440" : "#70816e"}"/>
+                <path d="M581 295H649" stroke="#e3d3b5" stroke-width="3"/>
+                <path d="M685 241L728 219L741 226L694 253" fill="none" stroke="#3d4d40" stroke-width="7"/>
+                <path d="M733 222L755 211" stroke="#d78452" stroke-width="5" stroke-linecap="round"/>
+                <path d="M725 260L735 252L747 260L738 268Z" fill="#d5c5a5" stroke="#3d4d40" stroke-width="2"/>
+
+                <g stroke="#3d4d40" stroke-width="3" fill="#697766">
+                  <path d="M370 267H450V284H370Z"/>
+                  <path d="M394 251L402 227L411 231L405 256Z"/>
+                  <path d="M420 250L432 229L440 234L430 257Z"/>
+                </g>
+
+                <path d="M55 39V351M846 39V351" stroke="#4b5948" stroke-width="3"/>
+                <text x="642" y="78" fill="#6b7467" font-family="Courier New" font-size="10" letter-spacing="2">РАБОЧИЙ СТОЛ № 3</text>
+              </svg>
+            `;
+          }
+        },
+
+        {
+          code: "ВЫХОД",
+          type: "КОРИДОР",
+          title: "Коридор у выхода",
+          description: "Последняя проверка: не всякий свет у пустого здания нужно выключать.",
+          stamp: "Кадр 04 · запасной выход",
+
+          issues: [
+            issue(
+              "exit",
+              "Аварийный знак",
+              735,
+              125,
+              "left",
+              "Свет, который нельзя выключать",
+              "Над дверью горит зелёный знак «Выход». Это аварийный указатель: он нужен, даже если обычные лампы уже погашены.",
+              "safety",
+              0,
+              0,
+              [
+                {
+                  text: "Оставить знак включённым; о неисправности сообщить ответственному",
+                  correct: true,
+                  feedback: "Верно. Аварийные указатели и освещение путей эвакуации не выключают ради экономии. Если знак работает неправильно, сообщают ответственному сотруднику."
+                },
+                {
+                  text: "Выключить общий рубильник, чтобы погасло всё",
+                  correct: false,
+                  feedback: "Аварийный указатель должен помогать найти выход. Его нельзя отключать ради экономии. Если есть сомнение, попроси ответственного проверить систему."
+                }
+              ]
+            )
+          ],
+
+          draw: state => {
+            const exitOn = state.exit !== "miss";
+
+            return `
+              <svg viewBox="0 0 900 470" preserveAspectRatio="none"
+                   role="img" aria-label="Рисунок коридора и запасного выхода">
+                <rect width="900" height="470" fill="#dcd6c7"/>
+
+                <path d="M0 0H900V337L0 383Z" fill="#e9e4d6"/>
+                <path d="M0 383L900 337V470H0Z" fill="#bfb49a"/>
+                <path d="M0 383L900 337" stroke="#3e5142" stroke-width="3"/>
+
+                <path d="M0 72L266 119V338L0 382Z" fill="#e1dac8" stroke="#3e5142" stroke-width="3"/>
+                <path d="M900 78L620 119V353L900 338Z" fill="#e1dac8" stroke="#3e5142" stroke-width="3"/>
+                <path d="M266 119L620 119V353L266 338Z" fill="#d4cbb7" stroke="#3e5142" stroke-width="3"/>
+
+                <path d="M0 231L267 232M900 218L620 230" stroke="#b8ad96" stroke-width="3"/>
+                <path d="M0 92L265 137M900 99L620 139" stroke="#f6f1e5" stroke-width="7" opacity=".75"/>
+
+                <path d="M310 145H556V337H310Z" fill="#846d52" stroke="#3e5142" stroke-width="4"/>
+                <path d="M328 160H539V326H328Z" fill="#9e8060" stroke="#d3c6a8" stroke-width="3"/>
+                <path d="M343 174H522V325H343Z" fill="#72806e" opacity=".7"/>
+                <circle cx="509" cy="246" r="6" fill="#e2c66e"/>
+                <path d="M286 337H575" stroke="#3e5142" stroke-width="6"/>
+
+                <path d="M74 149L179 164V304L74 321Z" fill="#bba989" stroke="#3e5142" stroke-width="4"/>
+                <path d="M89 163L163 174V290L89 303Z" fill="#8b9a88"/>
+                <path d="M105 190H148M105 205H148M105 220H148" stroke="#e8e2d3" stroke-width="4"/>
+
+                <rect x="674" y="74" width="127" height="57" rx="3"
+                      fill="${exitOn ? "#427a50" : "#787d70"}"
+                      stroke="#3e5142" stroke-width="4"/>
+                <rect x="682" y="82" width="111" height="41" fill="${exitOn ? "#5d9560" : "#6e756b"}"/>
+                ${exitOn ? `
+                  <text x="687" y="108" fill="#f5f0dc" font-family="Arial" font-size="20" font-weight="700" letter-spacing="2">ВЫХОД</text>
+                  <path d="M781 94L790 102L781 111" fill="none" stroke="#f5f0dc" stroke-width="3"/>
+                ` : `
+                  <text x="695" y="108" fill="#d2cdbf" font-family="Arial" font-size="17" font-weight="700" letter-spacing="1">ТЕМНО</text>
+                `}
+
+                <path d="M688 59L688 48M789 59L789 48M688 48H789" stroke="#3e5142" stroke-width="3"/>
+                <rect x="380" y="55" width="150" height="16" rx="6" fill="#e3d7ad" stroke="#3e5142" stroke-width="3"/>
+                <path d="M404 71L385 129M506 71L530 125" stroke="#e6cf84" stroke-width="15" opacity=".12"/>
+
+                <path d="M20 412L900 370M77 470L421 353M826 470L535 353"
+                      stroke="#a99e86" stroke-width="2"/>
+
+                <rect x="43" y="51" width="137" height="32" fill="#f1ead9" stroke="#59644f" stroke-width="2"/>
+                <text x="53" y="72" fill="#59644f" font-family="Courier New" font-size="10" letter-spacing="1">ПОСЛЕ ЗВОНКА</text>
+
+                <path d="M625 140V351M844 129V343" stroke="#b7ac94" stroke-width="2"/>
+                <circle cx="583" cy="285" r="5" fill="#c95f3c"/>
+              </svg>
+            `;
+          }
+        }
+      ];
+
+      const allIssues = () => rooms.flatMap(room => room.issues);
+      const totalWatts = allIssues().reduce((sum, item) => sum + item.watts, 0);
+      const totalPossibleEnergy = allIssues().reduce((sum, item) => sum + item.kwh, 0);
+
+      const elements = {
+        routeList: document.getElementById("routeList"),
+        meterReading: document.getElementById("meterReading"),
+        meterFill: document.getElementById("meterFill"),
+        meterTrack: document.querySelector(".meter-track"),
+        savedEnergy: document.getElementById("savedEnergy"),
+        bestRun: document.getElementById("bestRun"),
+        heatStatus: document.getElementById("heatStatus"),
+        safetyStatus: document.getElementById("safetyStatus"),
+        globalProgress: document.getElementById("globalProgress"),
+        roomIndex: document.getElementById("roomIndex"),
+        roomTitle: document.getElementById("roomTitle"),
+        roomDescription: document.getElementById("roomDescription"),
+        roomProgress: document.getElementById("roomProgress"),
+        sceneArt: document.getElementById("sceneArt"),
+        hotspots: document.getElementById("hotspots"),
+        sceneStamp: document.getElementById("sceneStamp"),
+        sceneReading: document.getElementById("sceneReading"),
+        sceneLoadNote: document.getElementById("sceneLoadNote"),
+        decisionPanel: document.getElementById("decisionPanel"),
+        overlay: document.getElementById("overlay"),
+        modalContent: document.getElementById("modalContent"),
+        meterTrack: document.querySelector(".meter-track")
+      };
+
+      let currentRoom = 0;
+      let currentIssueId = null;
+      let gameState = "ready";
+      let bestEnergy = loadBestEnergy();
+
+      function loadBestEnergy() {
+        try {
+          return Math.max(0, Number(localStorage.getItem(BEST_KEY)) || 0);
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveBestEnergy() {
+        try {
+          localStorage.setItem(BEST_KEY, String(bestEnergy));
+        } catch {
+          // Рекорд не сохраняется, если браузер запрещает localStorage.
+        }
+      }
+
+      function allAnswered() {
+        return allIssues().every(item => item.result !== null);
+      }
+
+      function getIssueStatus(room, id) {
+        const found = room.issues.find(item => item.id === id);
+        return found ? found.result : null;
+      }
+
+      function getStats() {
+        const issues = allIssues();
+        const correct = issues.filter(item => item.result === "good");
+        const answered = issues.filter(item => item.result !== null);
+
+        return {
+          correct: correct.length,
+          answered: answered.length,
+          energy: correct.reduce((sum, item) => sum + item.kwh, 0),
+          wattsSaved: correct.reduce((sum, item) => sum + item.watts, 0),
+          remainingWatts: Math.max(
+            0,
+            totalWatts - correct.reduce((sum, item) => sum + item.watts, 0)
+          )
+        };
+      }
+
+      function renderRoute() {
+        elements.routeList.innerHTML = rooms.map((room, index) => {
+          const done = room.issues.every(item => item.result !== null);
+          const active = index === currentRoom && gameState !== "finished";
+          const stateClass = done ? "is-done" : active ? "is-active" : "";
+          const number = done ? "✓" : String(index + 1).padStart(2, "0");
+          const state = done ? "осмотрено" : active ? "сейчас" : "дальше";
+          const mark = done ? "✓" : active ? "↗" : "·";
+
+          return `
+            <li class="route-row ${stateClass}" ${active ? 'aria-current="step"' : ""}>
+              <span class="route-number">${number}</span>
+              <span>
+                <span class="route-name">${room.title}</span>
+                <span class="route-state">${state}</span>
+              </span>
+              <span class="route-mark" aria-hidden="true">${mark}</span>
+            </li>
+          `;
+        }).join("");
+      }
+
+      function renderStats() {
+        const stats = getStats();
+        const completedTotal = allIssues().length;
+        const energyPercent = totalPossibleEnergy > 0
+          ? Math.min(100, stats.energy / totalPossibleEnergy * 100)
+          : 0;
+
+        elements.meterReading.textContent = String(stats.remainingWatts);
+        elements.sceneReading.textContent = String(stats.remainingWatts);
+        elements.savedEnergy.textContent = formatEnergy(stats.energy);
+        elements.globalProgress.textContent = `${stats.answered} / ${completedTotal} отметок`;
+
+        elements.meterFill.style.width =
+          `${Math.max(0, stats.remainingWatts / totalWatts * 100)}%`;
+
+        elements.meterFill.classList.toggle("is-low", stats.remainingWatts < totalWatts / 2);
+        elements.meterTrack.setAttribute("aria-valuenow", String(stats.remainingWatts));
+
+        if (stats.remainingWatts === 0) {
+          elements.sceneLoadNote.textContent = "лишняя нагрузка снята";
+        } else {
+          elements.sceneLoadNote.textContent = "найди, что ещё можно отключить";
+        }
+
+        const windowIssue = allIssues().find(item => item.kind === "heat");
+        if (!windowIssue || windowIssue.result === null) {
+          elements.heatStatus.textContent = "не проверено";
+          elements.heatStatus.classList.remove("is-ok");
+        } else if (windowIssue.result === "good") {
+          elements.heatStatus.textContent = "сохранено";
+          elements.heatStatus.classList.add("is-ok");
+        } else {
+          elements.heatStatus.textContent = "уходит";
+          elements.heatStatus.classList.remove("is-ok");
+        }
+
+        const safetyIssue = allIssues().find(item => item.kind === "safety");
+        if (!safetyIssue || safetyIssue.result === null) {
+          elements.safetyStatus.textContent = "не проверен";
+          elements.safetyStatus.classList.remove("is-ok");
+        } else if (safetyIssue.result === "good") {
+          elements.safetyStatus.textContent = "на месте";
+          elements.safetyStatus.classList.add("is-ok");
+        } else {
+          elements.safetyStatus.textContent = "отключён";
+          elements.safetyStatus.classList.remove("is-ok");
+        }
+
+        elements.bestRun.textContent = bestEnergy > 0
+          ? `${formatEnergy(bestEnergy)} кВт·ч`
+          : "—";
+
+        if (completedTotal === 0 || energyPercent < 0) {
+          elements.meterFill.style.width = "0%";
+        }
+      }
+
+      function renderScene() {
+        const room = rooms[currentRoom];
+        const state = Object.fromEntries(
+          room.issues.map(item => [item.id, item.result])
+        );
+
+        elements.sceneArt.innerHTML = room.draw(state);
+        elements.sceneStamp.textContent = room.stamp;
+
+        const completedInRoom = room.issues.filter(item => item.result !== null).length;
+        elements.roomProgress.innerHTML =
+          `<strong>${completedInRoom} / ${room.issues.length}</strong><br>осмотрено`;
+
+        elements.hotspots.innerHTML = room.issues.map((item, index) => {
+          const statusClass = item.result === "good"
+            ? "is-good"
+            : item.result === "miss"
+              ? "is-miss"
+              : "";
+
+          const selectedClass = item.id === currentIssueId ? "is-selected" : "";
+          const marker = item.result === "good"
+            ? "✓"
+            : item.result === "miss"
+              ? "×"
+              : String(index + 1).padStart(2, "0");
+
+          return `
+            <button
+              class="hotspot label-${item.side} ${statusClass} ${selectedClass}"
+              type="button"
+              style="left:${item.x / 9}%;top:${item.y / 4.7}%"
+              data-issue="${item.id}"
+              aria-label="Осмотреть: ${item.short}"
+              title="Осмотреть: ${item.short}"
+            >
+              <span class="hotspot-ring">${marker}</span>
+              <span class="hotspot-label">${item.short}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function showInstruction() {
+        const room = rooms[currentRoom];
+        const completed = room.issues.filter(item => item.result !== null).length;
+
+        elements.decisionPanel.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">↗</span>
+            <div>
+              <strong>Осмотр начинается.</strong>
+              <p>
+                Нажми на отметку на рисунке, изучи ситуацию и реши,
+                что делать дальше.
+              </p>
+            </div>
+            <span class="empty-count">${completed} / ${room.issues.length}<br>точек осмотрено</span>
+          </div>
+        `;
+      }
+
+      function renderRoom() {
+        const room = rooms[currentRoom];
+
+        currentIssueId = null;
+        elements.roomIndex.textContent =
+          `КОМНАТА ${String(currentRoom + 1).padStart(2, "0")} / ${String(rooms.length).padStart(2, "0")} · ${room.type}`;
+        elements.roomTitle.textContent = room.title;
+        elements.roomDescription.textContent = room.description;
+
+        renderScene();
+        showInstruction();
+        renderRoute();
+        renderStats();
+      }
+
+      function renderIssue(item) {
+        if (gameState !== "playing") return;
+
+        currentIssueId = item.id;
+        renderScene();
+
+        if (item.result !== null) {
+          const chosenOption = item.options[item.selected];
+          renderFeedback(item, chosenOption, item.result === "good", true);
+          return;
+        }
+
+        const room = rooms[currentRoom];
+        const issueNumber = room.issues.indexOf(item) + 1;
+
+        elements.decisionPanel.innerHTML = `
+          <div class="decision-content">
+            <div class="decision-top">
+              <span>Отметка ${String(issueNumber).padStart(2, "0")} · находка</span>
+              <span>${room.code}</span>
+            </div>
+
+            <h3>${item.title}</h3>
+            <p class="decision-description">${item.description}</p>
+
+            <div class="choice-list">
+              ${item.options.map((option, index) => `
+                <button
+                  class="choice-button"
+                  type="button"
+                  data-choice="${index}"
+                >
+                  <span class="choice-letter">${String.fromCharCode(65 + index)}</span>
+                  <span class="choice-text">${option.text}</span>
+                  <span class="choice-arrow" aria-hidden="true">↗</span>
+                </button>
+              `).join("")}
+            </div>
+
+            <p class="decision-hint">
+              Выбери действие. После ответа в журнале появится короткое объяснение.
+            </p>
+          </div>
+        `;
+      }
+
+      function getContinueLabel() {
+        const room = rooms[currentRoom];
+        const roomComplete = room.issues.every(item => item.result !== null);
+        const lastRoom = currentRoom === rooms.length - 1;
+
+        if (!roomComplete) return "К следующей отметке";
+        if (lastRoom) return "Подвести итог обхода";
+        return "Перейти в следующее помещение";
+      }
+
+      function renderFeedback(item, option, correct, alreadyAnswered = false) {
+        const effect = correct
+          ? item.kind === "electric"
+            ? `+${formatEnergy(item.kwh)} кВт·ч`
+            : item.kind === "heat"
+              ? "Тепло сохранено"
+              : "Безопасность сохранена"
+          : item.kind === "electric"
+            ? `${item.watts} Вт остаются`
+            : item.kind === "heat"
+              ? "Тепло продолжает уходить"
+              : "Риск для безопасности";
+
+        const title = correct
+          ? alreadyAnswered ? "Эта отметка уже закрыта." : "Хорошее решение."
+          : alreadyAnswered ? "Эта отметка уже записана." : "В журнале — промах.";
+
+        const tag = correct ? "Записано: верно" : "Записано: стоит запомнить";
+
+        elements.decisionPanel.innerHTML = `
+          <div class="feedback ${correct ? "is-good" : "is-miss"}">
+            <div class="feedback-top">
+              <span class="feedback-tag">${tag}</span>
+              <span class="feedback-effect">${effect}</span>
+            </div>
+
+            <h3>${title}</h3>
+            <p>${option ? option.feedback : ""}</p>
+
+            <button class="continue-button" type="button" data-continue>
+              ${getContinueLabel()} →
+            </button>
+          </div>
+        `;
+      }
+
+      function answerIssue(optionIndex) {
+        if (gameState !== "playing" || currentIssueId === null) return;
+
+        const room = rooms[currentRoom];
+        const item = room.issues.find(entry => entry.id === currentIssueId);
+
+        if (!item || item.result !== null) return;
+
+        const option = item.options[optionIndex];
+        if (!option) return;
+
+        item.selected = optionIndex;
+        item.result = option.correct ? "good" : "miss";
+
+        renderScene();
+        renderRoute();
+        renderStats();
+        renderFeedback(item, option, option.correct);
+      }
+
+      function continueAfterIssue() {
+        if (gameState !== "playing") return;
+
+        const room = rooms[currentRoom];
+        const roomComplete = room.issues.every(item => item.result !== null);
+
+        if (!roomComplete) {
+          const next = room.issues.find(item => item.result === null);
+          if (next) renderIssue(next);
+          return;
+        }
+
+        if (currentRoom < rooms.length - 1) {
+          currentRoom += 1;
+          renderRoom();
+
+          if (window.matchMedia("(max-width: 700px)").matches) {
+            document.getElementById("roomHeading").scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+          }
+
+          return;
+        }
+
+        finishGame();
+      }
+
+      function openOverlay(html) {
+        elements.modalContent.innerHTML = html;
+        elements.overlay.classList.add("is-open");
+        elements.overlay.setAttribute("aria-hidden", "false");
+
+        const firstButton = elements.modalContent.querySelector("button");
+        if (firstButton) {
+          setTimeout(() => firstButton.focus(), 30);
+        }
+      }
+
+      function closeOverlay() {
+        elements.overlay.classList.remove("is-open");
+        elements.overlay.setAttribute("aria-hidden", "true");
+      }
+
+      function showIntro() {
+        openOverlay(`
+          <div class="modal-overline">Дежурный журнал · смена 18:42</div>
+
+          <h2 id="modalTitle">Почему ночью<br>горит счётчик?</h2>
+
+          <p class="modal-copy">
+            Корпус опустел, а счётчик показывает <strong>804 Вт</strong>.
+            Пройди четыре помещения, найди ненужную нагрузку и оставь
+            в работе то, что важно для безопасности.
+          </p>
+
+          <div class="modal-ledger">
+            <div class="modal-ledger-cell">
+              <strong>4 комнаты</strong>
+              <span>от аудитории до запасного выхода</span>
+            </div>
+            <div class="modal-ledger-cell">
+              <strong>6 отметок</strong>
+              <span>решения влияют на итоговый счётчик</span>
+            </div>
+          </div>
+
+          <div class="modal-rule">
+            <strong>Подсказка дежурного:</strong>
+            если монитор тёмный, компьютер всё ещё может работать.
+            Аварийный указатель у выхода отключать нельзя.
+          </div>
+
+          <button class="primary-button" type="button" data-action="start">
+            <span>Начать обход</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        `);
+      }
+
+      function finishGame() {
+        gameState = "finished";
+
+        const stats = getStats();
+        const safetyIssue = allIssues().find(item => item.kind === "safety");
+        const heatIssue = allIssues().find(item => item.kind === "heat");
+        const safetyKept = safetyIssue && safetyIssue.result === "good";
+        const heatKept = heatIssue && heatIssue.result === "good";
+        const newRecord = stats.energy > bestEnergy;
+
+        if (newRecord) {
+          bestEnergy = stats.energy;
+          saveBestEnergy();
+        }
+
+        renderRoute();
+        renderStats();
+
+        const title = stats.correct === allIssues().length
+          ? "Отличная смена."
+          : stats.correct >= 4
+            ? "Хорошая работа."
+            : "Обход завершён.";
+
+        const headline = newRecord
+          ? "Новый личный рекорд"
+          : `${stats.correct} из ${allIssues().length} верных решений`;
+
+        const heatCopy = heatKept
+          ? "Окно закрыто после проветривания."
+          : "Окно оставлено открытым — тепло продолжает уходить.";
+
+        const safetyCopy = safetyKept
+          ? "Аварийный знак оставлен включённым."
+          : "Аварийный знак нельзя отключать — попроси ответственного восстановить его.";
+
+        openOverlay(`
+          <div class="modal-overline">${headline}</div>
+
+          <h2 id="modalTitle">${title}</h2>
+
+          <p class="modal-copy">
+            Ты закончил обход. Вот что осталось в журнале этой ночи.
+          </p>
+
+          <div class="result-grid">
+            <div class="result-cell">
+              <span>Сэкономлено за ночь</span>
+              <strong>${formatEnergy(stats.energy)} кВт·ч</strong>
+            </div>
+
+            <div class="result-cell ${stats.remainingWatts > 0 ? "is-warning" : ""}">
+              <span>Лишняя нагрузка осталась</span>
+              <strong>${stats.remainingWatts} Вт</strong>
+            </div>
+
+            <div class="result-cell ${!heatKept ? "is-warning" : ""}">
+              <span>Отопление</span>
+              <strong>${heatKept ? "тепло сохранено" : "проверь окно"}</strong>
+            </div>
+
+            <div class="result-cell ${!safetyKept ? "is-warning" : ""}">
+              <span>Аварийный знак</span>
+              <strong>${safetyKept ? "на месте" : "проверь"}</strong>
+            </div>
+          </div>
+
+          <p class="result-note">
+            ${heatCopy}<br>
+            ${safetyCopy}<br><br>
+            Расходы — учебная оценка: реальные значения зависят от оборудования.
+            Экономить важно, но сначала нужно думать о безопасности.
+          </p>
+
+          <button class="primary-button" type="button" data-action="replay">
+            <span>Пройти обход ещё раз</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+        `);
+      }
+
+      function startGame() {
+        rooms.forEach(room => {
+          room.issues.forEach(item => {
+            item.result = null;
+            item.selected = null;
+          });
+        });
+
+        currentRoom = 0;
+        currentIssueId = null;
+        gameState = "playing";
+
+        closeOverlay();
+        renderRoom();
+      }
+
+      elements.hotspots.addEventListener("click", event => {
+        const button = event.target.closest("[data-issue]");
+        if (!button || gameState !== "playing") return;
+
+        const room = rooms[currentRoom];
+        const item = room.issues.find(entry => entry.id === button.dataset.issue);
+
+        if (item) renderIssue(item);
+      });
+
+      elements.decisionPanel.addEventListener("click", event => {
+        const choice = event.target.closest("[data-choice]");
+        if (choice) {
+          answerIssue(Number(choice.dataset.choice));
+          return;
+        }
+
+        if (event.target.closest("[data-continue]")) {
+          continueAfterIssue();
+        }
+      });
+
+      elements.overlay.addEventListener("click", event => {
+        const actionButton = event.target.closest("[data-action]");
+        if (!actionButton) return;
+
+        if (actionButton.dataset.action === "start" ||
+            actionButton.dataset.action === "replay") {
+          startGame();
+        }
+      });
+
+      renderRoom();
+      showIntro();
+    })();
+  </script>
+</body>
+</html>
